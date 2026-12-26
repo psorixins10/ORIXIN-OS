@@ -11,8 +11,8 @@ while you are not interacting with it.
 
 | Entry | What it does |
 |---|---|
-| **Boot ORIXIN OS** | Normal boot. Meant to start the graphical desktop (not written yet; the kernel falls back to the terminal for now). |
-| **Boot ORIXIN OS - Debug Mode** | Boots into the developer terminal with the full kernel log on screen and COM1. |
+| **Boot ORIXIN OS** | Normal boot. Meant to start the graphical desktop (not written yet; the kernel shows an "under development" screen, where Enter restarts). |
+| **Boot ORIXIN OS (debug mode)** | Boots into the developer terminal. Kernel logs are available with `log show all`. |
 | **Restart** | Resets the computer through UEFI Runtime Services. |
 | **Shutdown** | Powers off through UEFI Runtime Services. |
 | **Firmware Setup** | Asks the firmware to open its setup screen on the next reset. |

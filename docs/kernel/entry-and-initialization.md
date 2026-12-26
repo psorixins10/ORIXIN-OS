@@ -54,7 +54,7 @@ The bootloader and kernel share `include/orixin/boot/boot_info.h`, which describ
 
 The kernel checks the magic value and the major version, and reads the 0.2 fields only when `boot_protocol_minor >= 2` and `struct_size` covers them, so a 0.1 bootloader still works. It logs the extended information under the `boot` log component.
 
-`boot_mode` selects what happens after initialization: in debug mode the kernel prints the whole kernel log to the screen and COM1, streams new lines, and starts the developer terminal. In normal mode it is meant to start the graphical shell; until that exists it prints a notice and starts the terminal.
+`boot_mode` selects what happens after initialization: in debug mode the kernel starts the developer terminal. In normal mode it is meant to start the graphical shell; until that exists it shows an "under development" screen, where Enter restarts the computer.
 
 ## 5. Current C initialization order
 

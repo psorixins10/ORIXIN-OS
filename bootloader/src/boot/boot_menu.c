@@ -520,9 +520,9 @@ static const CHAR16 *UiEntryDescription(BOOT_MENU_ENTRY *Entry)
 {
     switch (Entry->Type) {
         case BOOT_ENTRY_ORIXIN:
-            return L"Start the ORIXIN OS desktop";
+            return L"Start the ORIXIN OS desktop (under development)";
         case BOOT_ENTRY_ORIXIN_DEBUG:
-            return L"Developer terminal with verbose logging";
+            return L"Start the developer terminal";
         case BOOT_ENTRY_REBOOT:
             return L"Restart this computer";
         case BOOT_ENTRY_SHUTDOWN:

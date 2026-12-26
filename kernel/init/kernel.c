@@ -25,6 +25,7 @@
 #include "orixin/console/console.h"
 #include "orixin/video/color/framebuffer_color.h"
 #include "orixin/drivers/serial/serial.h"
+#include "orixin/arch/x86_64/port_io.h"
 #include "orixin/arch/x86_64/gdt/gdt.h"
 #include "orixin/arch/x86_64/idt/idt.h"
 #include "orixin/drivers/pic/pic.h"
@@ -75,6 +76,78 @@ static _Noreturn void boot_error(const char *message)
     serial_write("\n");
     console_flush();
     kernel_halt();
+}
+
+/**
+ * Restart the computer.
+ *
+ * Pulses the processor's reset line through the 8042 keyboard
+ * controller. Machines without one ignore the request, so it is followed
+ * by a deliberate triple fault, which resets any x86 processor.
+ *
+ * This function never returns.
+ */
+static _Noreturn void kernel_restart(void)
+{
+    /* With an empty IDT the breakpoint below cannot be delivered. */
+    const struct __attribute__((packed))
+    {
+        uint16_t limit;
+        uint64_t base;
+    } empty_idt = { 0, 0 };
+
+    outb(0x64, 0xFE);
+
+    __asm__ volatile ("cli; lidt %0; int3" : : "m" (empty_idt));
+
+    kernel_halt();
+}
+
+/**
+ * Stand in for the graphical desktop, which is not written yet.
+ *
+ * A normal boot ends here. The screen says so, and Enter restarts the
+ * computer so that debug mode can be picked in the boot menu.
+ *
+ * This function never returns.
+ */
+static _Noreturn void desktop_unavailable(void)
+{
+    char key;
+
+    console_clear();
+    console_headLine("ORIXIN OS", 40, 40, 3, ORIXIN_COLOR_WHITE);
+    printk_color("\nThe desktop is under development.\n",
+                 ORIXIN_COLOR_YELLOW);
+    printk("Please boot in debug mode instead.\n\n");
+    printk_color("Press Enter to restart, then choose "
+                 "\"Boot ORIXIN OS (debug mode)\".\n",
+                 ORIXIN_COLOR_GRAY);
+    console_flush();
+
+    serial_write("ORIXIN OS desktop is under development. "
+                 "Please boot in debug mode instead.\n");
+
+    __asm__ volatile ("sti");
+
+    /* Discard anything typed while the kernel was still booting. */
+    ps2_poll();
+    usb_poll();
+
+    while (keyboard_read_char(&key))
+        ;
+
+    /* Input is polled, as in the main loop of kernel_main(). */
+    for (;;)
+    {
+        __asm__ volatile ("pause");
+
+        ps2_poll();
+        usb_poll();
+
+        if (keyboard_read_char(&key) && key == '\n')
+            kernel_restart();
+    }
 }
 
 /**
@@ -315,29 +388,13 @@ void kernel_main(ORIXIN_BOOT_INFO *BootInfo)
 
     KLOG_INFO(BOOT, "ORIXIN OS: READY to launch");
 
-    if (debug_boot)
-    {
-        /*
-         * Debug boot: show everything the kernel recorded so far on the
-         * screen and on COM1, and keep streaming new lines as they are
-         * logged. The terminal below is the developer console.
-         */
-        printk_color("DEBUG MODE: developer terminal, verbose kernel log.\n",
-                     ORIXIN_COLOR_YELLOW);
-        orixin_log_show(ORIXIN_LOG_ALL, ORIXIN_LOG_SINK_BOTH,
-                        ORIXIN_LOG_TRACE, 0);
-        orixin_log_watch(ORIXIN_LOG_ALL, ORIXIN_LOG_SINK_BOTH);
-        printk("\n");
-    }
-    else if (boot_v02)
-    {
-        /*
-         * Normal boot is meant to start the graphical shell. It does not
-         * exist yet, so the developer terminal is used until it does.
-         */
-        printk_color("The ORIXIN OS desktop is not installed yet; "
-                     "starting the terminal.\n", ORIXIN_COLOR_GRAY);
-    }
+    /*
+     * A normal boot is meant to start the graphical desktop. Debug boot
+     * continues to the developer terminal below, and so does a bootloader
+     * too old to report a boot mode.
+     */
+    if (boot_v02 && !debug_boot)
+        desktop_unavailable();
 
     /* Start the command line and paint everything before interrupts. */
     shell_init();

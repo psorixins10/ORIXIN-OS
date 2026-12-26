@@ -25,8 +25,8 @@ promise.
   addresses, firmware vendor and revision, Secure Boot state, RTC time at boot,
   firmware entropy and a command line. Layout is guarded by `_Static_assert`.
   See `docs/boot/architecture/boot-protocol.md`.
-- Debug boot mode: the kernel prints the full kernel log to the screen and COM1,
-  streams new lines, and starts the developer terminal.
+- Boot modes: debug mode starts the developer terminal. Normal mode shows an
+  "under development" screen until the desktop exists.
 - Host test rig for the boot menu and boot information in
   `tests/boot-menu-host/`.
 

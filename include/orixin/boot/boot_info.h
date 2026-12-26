@@ -51,7 +51,7 @@
  * Boot mode selected in the boot menu.
  *
  * NORMAL starts the regular ORIXIN OS user interface.
- * DEBUG starts the developer terminal with verbose kernel logging.
+ * DEBUG starts the developer terminal.
  */
 #define ORIXIN_BOOT_MODE_NORMAL 0u
 #define ORIXIN_BOOT_MODE_DEBUG  1u
