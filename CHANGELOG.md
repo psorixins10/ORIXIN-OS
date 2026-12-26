@@ -8,6 +8,10 @@ promise.
 
 ### Added
 
+- Rust workspace in `rust/` with the first Lemon display protocol crates,
+  linked into the kernel as `liblemon.a`. The build now needs a nightly Rust
+  toolchain.
+- `o-installer/` and `o-gui/` are split into one directory per module.
 - New boot menu: a minimal centered design with a short fade-in, a gliding
   highlight, a per-entry description and a quiet footer. Entries are Boot
   ORIXIN OS, Boot ORIXIN OS - Debug Mode, Restart, Shutdown, Firmware Setup

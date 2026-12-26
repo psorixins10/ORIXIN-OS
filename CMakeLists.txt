@@ -147,7 +147,7 @@ add_custom_target(bootloader ALL DEPENDS "${ORIXIN_BOOTLOADER_OUTPUT}")
 # ---------------------------------------------------------------------------
 
 file(GLOB_RECURSE ORIXIN_INSTALLER_SOURCES CONFIGURE_DEPENDS
-    "${CMAKE_SOURCE_DIR}/o-installer/src/*.c")
+    "${CMAKE_SOURCE_DIR}/o-installer/*/src/*.c")
 
 add_custom_command(
     OUTPUT "${ORIXIN_INSTALLER_OUTPUT}"
@@ -158,11 +158,11 @@ add_custom_command(
         -Wall -Wextra -Wformat=2 -Wundef -Wstrict-prototypes
         "-I${CMAKE_SOURCE_DIR}/include"
         "-I${CMAKE_SOURCE_DIR}/bootloader/include"
-        "-I${CMAKE_SOURCE_DIR}/o-installer/include"
+        "-I${CMAKE_SOURCE_DIR}/o-installer/app/include"
         -nostdlib -Wl,--subsystem,10 -Wl,--entry,efi_main
         ${ORIXIN_INSTALLER_SOURCES} -o "${ORIXIN_INSTALLER_OUTPUT}"
     DEPENDS ${ORIXIN_INSTALLER_SOURCES}
-        "${CMAKE_SOURCE_DIR}/o-installer/include/o_installer.h"
+        "${CMAKE_SOURCE_DIR}/o-installer/app/include/o_installer.h"
     COMMENT "Building ORIXIN OS installer (OINSTALL.EFI)"
     VERBATIM)
 add_custom_target(o-installer ALL DEPENDS "${ORIXIN_INSTALLER_OUTPUT}")
@@ -249,6 +249,51 @@ set_target_properties(orixin_kernel PROPERTIES
     SUFFIX ".elf"
     RUNTIME_OUTPUT_DIRECTORY "${ORIXIN_ARTIFACT_DIR}/kernel"
     LINK_DEPENDS "${CMAKE_SOURCE_DIR}/kernel/linker.ld")
+
+# ---------------------------------------------------------------------------
+# Rust kernel components (Lemon display protocol, liblemon.a)
+# ---------------------------------------------------------------------------
+
+set(ORIXIN_CARGO "cargo" CACHE STRING "Cargo executable")
+set(ORIXIN_RUST_TOOLCHAIN "nightly" CACHE STRING
+    "rustup toolchain for the Rust crates (empty: use cargo as it is)")
+
+if(IS_ABSOLUTE "${ORIXIN_CARGO}")
+    set(ORIXIN_CARGO_PATH "${ORIXIN_CARGO}")
+else()
+    find_program(ORIXIN_CARGO_PATH NAMES "${ORIXIN_CARGO}" NO_CACHE)
+endif()
+if(NOT ORIXIN_CARGO_PATH)
+    message(FATAL_ERROR
+        "Cargo '${ORIXIN_CARGO}' was not found. Install rustup or configure -DORIXIN_CARGO=/path/to/cargo.")
+endif()
+
+set(_orixin_cargo_toolchain)
+if(ORIXIN_RUST_TOOLCHAIN)
+    set(_orixin_cargo_toolchain "+${ORIXIN_RUST_TOOLCHAIN}")
+endif()
+
+set(ORIXIN_RUST_DIR "${CMAKE_SOURCE_DIR}/rust")
+set(ORIXIN_RUST_TARGET_DIR "${CMAKE_BINARY_DIR}/rust")
+set(ORIXIN_LEMON_LIBRARY
+    "${ORIXIN_RUST_TARGET_DIR}/x86_64-unknown-none/release/liblemon.a")
+
+# This target always runs: cargo does its own dependency tracking, and the
+# kernel is relinked only when liblemon.a actually changes. The working
+# directory matters, because cargo finds rust/.cargo/config.toml from it.
+add_custom_target(lemon
+    COMMAND "${ORIXIN_CARGO_PATH}" ${_orixin_cargo_toolchain}
+        build --release --package lemon-bridge
+        --target-dir "${ORIXIN_RUST_TARGET_DIR}"
+    WORKING_DIRECTORY "${ORIXIN_RUST_DIR}"
+    BYPRODUCTS "${ORIXIN_LEMON_LIBRARY}"
+    COMMENT "Cargo building liblemon.a"
+    USES_TERMINAL
+    VERBATIM)
+
+add_dependencies(orixin_kernel lemon)
+target_include_directories(orixin_kernel PRIVATE "${ORIXIN_RUST_DIR}/include")
+target_link_libraries(orixin_kernel PRIVATE "${ORIXIN_LEMON_LIBRARY}")
 
 add_custom_target(kernel DEPENDS orixin_kernel)
 

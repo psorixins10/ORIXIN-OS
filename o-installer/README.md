@@ -8,9 +8,11 @@ it is not a serial-console test.
 ## Layout
 
     o-installer/
-    ├── include/o_installer.h   name/version strings
-    ├── src/main.c              efi_main() entry point
-    └── tests/run-qemu.sh       boots OINSTALL.EFI in QEMU and checks output
+    ├── app/                            the UEFI application
+    │   ├── include/o_installer.h       name/version strings
+    │   ├── src/main.c                  efi_main() entry point
+    │   └── tests/run-qemu.sh           boots OINSTALL.EFI in QEMU
+    └── ui/{src,tests}                  installer screens (not started)
 
 ## Build
 
@@ -29,11 +31,11 @@ menu lists every `*.efi` in `\EFI\BOOT\`, so it appears as a menu entry.
 
 Linux (Arch and other distributions):
 
-    o-installer/tests/run-qemu.sh
+    o-installer/app/tests/run-qemu.sh
 
 Windows PowerShell:
 
-    .\\o-installer\\tests\\run-qemu.ps1
+    .\\o-installer\\app\\tests\\run-qemu.ps1
 
 Both launchers call the same Python runner. Install Python 3, QEMU x86-64,
 and mtools (`mformat`, `mmd`, `mcopy`) and make them available on `PATH`.

@@ -36,6 +36,7 @@
 #include "orixin/tests/memory/memory_map_dump.h"
 #include "orixin/log/log.h"
 #include "orixin/shell/shell.h"
+#include "lemon.h"
 
 /**
  * Halt the processor when early kernel initialization fails.
@@ -228,6 +229,19 @@ void kernel_main(ORIXIN_BOOT_INFO *BootInfo)
 
     idt_init();
     KLOG_INFO(CPU, "IDT loaded (exceptions and IRQ stubs installed)");
+
+    /*
+     * Confirm that C can call the Rust Lemon library and that the two
+     * agree on the protocol. This is a link check: nothing is drawn yet.
+     */
+    const uint32_t lemon_magic = lemon_ping();
+
+    if (lemon_magic == LEMON_MAGIC)
+        KLOG_INFO(VIDEO, "Lemon linked, protocol magic 0x%x",
+                  (unsigned)lemon_magic);
+    else
+        KLOG_ERROR(VIDEO, "Lemon link check failed: got 0x%x",
+                   (unsigned)lemon_magic);
 
     /*
      * Import the final UEFI memory map before initializing subsystems

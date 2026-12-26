@@ -1,0 +1,37 @@
+# ORIXIN OS
+# x86-64 Operating System
+#
+# Copyright (c) 2026 ORIXIN OS Contributors
+#
+# Author:     Parav Sharma (PSOrixins)
+# Contact:    psorixins@gmail.com
+#
+# Licensed under the Apache License, Version 2.0.
+# See the LICENSE file in the project root for details.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Cargo reads this file from the current directory upwards, so cargo must
+# be run from inside rust/ (the CMake build does this).
+
+[build]
+target = "x86_64-unknown-none"
+
+[unstable]
+build-std = ["core", "compiler_builtins"]
+
+# The kernel is a fixed-address ELF linked at 1 MiB. This target defaults
+# to position-independent code, so match the C kernel (-fno-pie) instead.
+[target.x86_64-unknown-none]
+rustflags = [
+    "-C", "relocation-model=static",
+    "-C", "code-model=small",
+]
+
+[alias]
+# Unit tests run on the build machine, which needs std and the test crate.
+host-test = [
+    "test",
+    "--target", "x86_64-unknown-linux-gnu",
+    "-Zbuild-std=std,test",
+]

@@ -137,6 +137,7 @@ def main() -> int:
             + [
                 "-Iinclude",
                 "-Ikernel/include",
+                "-Irust/include",
             ],
         )
 
