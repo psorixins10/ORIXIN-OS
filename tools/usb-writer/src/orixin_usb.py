@@ -33,7 +33,7 @@ import time
 from pathlib import Path
 
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 BOOTLOADER = REPO_ROOT / "build" / "artifacts" / "bootloader" / "BOOTX64.EFI"
 KERNEL = REPO_ROOT / "build" / "artifacts" / "kernel" / "kernel.elf"
 PARTITION_SIZE_MIB = 30000  # Keep the FAT32 partition compatible with Windows tools.

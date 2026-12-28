@@ -17,10 +17,10 @@
  * Host test for the protocol constants.
  */
 
-use lemon_protocol::LEMON_MAGIC;
+use orixin_display_protocol::ORIXIN_DISPLAY_MAGIC;
 
 #[test]
-fn magic_spells_lemn()
+fn magic_spells_odsp()
 {
-    assert_eq!(&LEMON_MAGIC.to_be_bytes(), b"LEMN");
+    assert_eq!(&ORIXIN_DISPLAY_MAGIC.to_be_bytes(), b"ODSP");
 }

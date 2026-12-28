@@ -16,8 +16,8 @@
 #ifndef MEMORY_MAP_DUMP_H
 #define MEMORY_MAP_DUMP_H
 
-#include "../uefi/efi_types.h"
-#include "../uefi/efi_memory.h"
+#include <uefi/efi_types.h>
+#include <uefi/efi_memory.h>
 
 /*
  * Forward declaration of the UEFI system table.

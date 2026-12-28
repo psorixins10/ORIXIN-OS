@@ -24,7 +24,7 @@
 #include <boot/boot_discovery.h>
 #include <graphics/graphics.h>
 #include <orixin/boot/boot_info.h>
-#include <boot/boot_tunables&types.h>
+#include <boot/boot_tunables.h>
 
 /* Boot mode picked in the menu, read through BootMenuGetBootMode(). */
 

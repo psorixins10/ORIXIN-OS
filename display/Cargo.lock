@@ -3,24 +3,12 @@
 version = 4
 
 [[package]]
-name = "lemon-bridge"
+name = "orixin-display-ffi"
 version = "0.1.0"
 dependencies = [
- "lemon-protocol",
+ "orixin-display-protocol",
 ]
 
 [[package]]
-name = "lemon-compositor"
-version = "0.1.0"
-
-[[package]]
-name = "lemon-protocol"
-version = "0.1.0"
-
-[[package]]
-name = "lemon-queue"
-version = "0.1.0"
-
-[[package]]
-name = "lemon-surface"
+name = "orixin-display-protocol"
 version = "0.1.0"

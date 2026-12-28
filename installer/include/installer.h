@@ -13,10 +13,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#ifndef O_INSTALLER_H
-#define O_INSTALLER_H
+#ifndef ORIXIN_INSTALLER_H
+#define ORIXIN_INSTALLER_H
 
-#define O_INSTALLER_NAME    L"ORIXIN OS Installer"
-#define O_INSTALLER_VERSION L"0.0.1"
+#define ORIXIN_INSTALLER_NAME    L"ORIXIN OS Installer"
+#define ORIXIN_INSTALLER_VERSION L"0.0.1"
 
 #endif

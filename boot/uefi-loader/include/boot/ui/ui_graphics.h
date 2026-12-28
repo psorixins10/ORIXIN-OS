@@ -16,7 +16,7 @@
 #ifndef BOOT_UI_GRAPHICS_H
 #define BOOT_UI_GRAPHICS_H
 
-#include <boot/boot_tunables&types.h>
+#include <boot/boot_tunables.h>
 #include <boot/ui/ui_font.h>
 
 /*

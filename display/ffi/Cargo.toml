@@ -11,17 +11,17 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-# C ABI of Lemon. This crate produces liblemon.a.
+# C ABI of display. This crate produces liblemon.a.
 
 [package]
-name = "lemon-bridge"
+name = "orixin-display-ffi"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [lib]
-name = "lemon"
+name = "orixin_display"
 crate-type = ["staticlib", "rlib"]     # rlib is for the tests.
 
 [dependencies]
-lemon-protocol = { path = "../protocol" }
+orixin-display-protocol = { path = "../protocol" }

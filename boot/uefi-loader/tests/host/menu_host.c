@@ -10,7 +10,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* Host-side test rig for bootloader/src/boot/boot_menu.c: fake UEFI
+/* Host-side test rig for boot/uefi-loader/src/boot/boot_menu.c: fake UEFI
  * firmware, fake GOP framebuffer, fake clock, scripted keys. */
 #include <stdio.h>
 #include <stdlib.h>

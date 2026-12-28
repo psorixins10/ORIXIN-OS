@@ -14,10 +14,10 @@
  */
 
 /*!
- * C ABI of the Lemon display protocol.
+ * C ABI of the ORIXIN display protocol.
  *
  * Every function the C kernel calls is exported from this crate and
- * declared in rust/include/lemon.h. Keep the two in step.
+ * declared in display/ffi/include/orixin/display/display.h. Keep the two in step.
  */
 
 /*
@@ -26,18 +26,18 @@
  */
 #![cfg_attr(target_os = "none", no_std)]
 
-use lemon_protocol::LEMON_MAGIC;
+use orixin_display_protocol::ORIXIN_DISPLAY_MAGIC;
 
 /**
  * Check that the Rust library is linked and callable from C.
  *
- * @return The Lemon protocol magic, so that the caller can confirm that
- *         the library agrees with lemon.h.
+ * @return The display protocol magic, so that the caller can confirm that
+ *         the library agrees with orixin/display/display.h.
  */
 #[unsafe(no_mangle)]
-pub extern "C" fn lemon_ping() -> u32
+pub extern "C" fn orixin_display_ping() -> u32
 {
-    LEMON_MAGIC
+    ORIXIN_DISPLAY_MAGIC
 }
 
 /**
@@ -48,14 +48,14 @@ pub extern "C" fn lemon_ping() -> u32
  */
 #[cfg(target_os = "none")]
 #[panic_handler]
-fn lemon_panic(_info: &core::panic::PanicInfo) -> !
+fn display_panic(_info: &core::panic::PanicInfo) -> !
 {
     unsafe extern "C" {
-        /* kernel/panic/panic.c */
+        /* kernel/core/src/panic/panic.c */
         #[link_name = "panic"]
         fn kernel_panic(message: *const core::ffi::c_char) -> !;
     }
 
     /* SAFETY: the message is a static NUL-terminated string. */
-    unsafe { kernel_panic(c"Rust panic in Lemon".as_ptr()) }
+    unsafe { kernel_panic(c"Rust panic in display library".as_ptr()) }
 }

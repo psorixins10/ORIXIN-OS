@@ -20,5 +20,5 @@
 #[test]
 fn ping_returns_protocol_magic()
 {
-    assert_eq!(lemon::lemon_ping(), lemon_protocol::LEMON_MAGIC);
+    assert_eq!(orixin_display::orixin_display_ping(), orixin_display_protocol::ORIXIN_DISPLAY_MAGIC);
 }

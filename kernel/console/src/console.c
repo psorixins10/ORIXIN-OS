@@ -411,7 +411,7 @@ void console_writeLine(const char *string, orixin_color_t color)
     interrupts_restore(flags);
 }
 
-void console_headLine(const char *string, uint32_t x, uint32_t y,
+void console_draw_heading(const char *string, uint32_t x, uint32_t y,
                       uint32_t scale, orixin_color_t color)
 {
     if (string == 0 || scale == 0 || console_rows == 0 ||

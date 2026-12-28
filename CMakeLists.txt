@@ -92,234 +92,36 @@ set(ORIXIN_ARTIFACT_DIR "${CMAKE_BINARY_DIR}/artifacts")
 set(ORIXIN_BOOTLOADER_OUTPUT "${ORIXIN_ARTIFACT_DIR}/bootloader/BOOTX64.EFI")
 set(ORIXIN_KERNEL_OUTPUT "${ORIXIN_ARTIFACT_DIR}/kernel/kernel.elf")
 set(ORIXIN_ESP_IMAGE "${CMAKE_BINARY_DIR}/esp/esp.img")
-set(ORIXIN_INSTALLER_OUTPUT "${ORIXIN_ARTIFACT_DIR}/installer/OINSTALL.EFI")
+set(ORIXIN_INSTALLER_OUTPUT "${ORIXIN_ARTIFACT_DIR}/installer/INSTALL.EFI")
 
-# ---------------------------------------------------------------------------
-# UEFI bootloader (MinGW-w64 PE/COFF)
-# ---------------------------------------------------------------------------
-
-file(GLOB_RECURSE ORIXIN_BOOTLOADER_SOURCES CONFIGURE_DEPENDS
-    "${CMAKE_SOURCE_DIR}/bootloader/src/*.c")
-
-set(ORIXIN_BOOTLOADER_OBJECTS)
-foreach(source IN LISTS ORIXIN_BOOTLOADER_SOURCES)
-    file(RELATIVE_PATH relative_source
-        "${CMAKE_SOURCE_DIR}/bootloader/src" "${source}")
-    set(object "${CMAKE_BINARY_DIR}/obj/bootloader/${relative_source}.o")
-    set(depfile "${object}.d")
-    get_filename_component(object_dir "${object}" DIRECTORY)
-
-    add_custom_command(
-        OUTPUT "${object}"
-        COMMAND "${CMAKE_COMMAND}" -E make_directory "${object_dir}"
-        COMMAND "${ORIXIN_BOOT_CC_PATH}"
-            -std=gnu11 -fshort-wchar -ffreestanding -fno-stack-protector
-            -Wall -Wextra -Wformat=2 -Wundef -Wstrict-prototypes
-            "-I${CMAKE_SOURCE_DIR}/include"
-            "-I${CMAKE_SOURCE_DIR}/bootloader/include"
-            -MMD -MP -MF "${depfile}"
-            -c "${source}" -o "${object}"
-        DEPENDS "${source}"
-        DEPFILE "${depfile}"
-        COMMENT "UEFI CC ${relative_source}"
-        VERBATIM)
-    list(APPEND ORIXIN_BOOTLOADER_OBJECTS "${object}")
-endforeach()
-
-add_custom_command(
-    OUTPUT "${ORIXIN_BOOTLOADER_OUTPUT}"
-    COMMAND "${CMAKE_COMMAND}" -E make_directory
-        "${ORIXIN_ARTIFACT_DIR}/bootloader"
-    COMMAND "${ORIXIN_BOOT_CC_PATH}"
-        -nostdlib
-        -Wl,--subsystem,10
-        -Wl,--entry,efi_main
-        ${ORIXIN_BOOTLOADER_OBJECTS}
-        -o "${ORIXIN_BOOTLOADER_OUTPUT}"
-    DEPENDS ${ORIXIN_BOOTLOADER_OBJECTS}
-    COMMENT "Linking UEFI bootloader"
-    VERBATIM)
-
-add_custom_target(bootloader ALL DEPENDS "${ORIXIN_BOOTLOADER_OUTPUT}")
-
-# ---------------------------------------------------------------------------
-# ORIXIN OS installer (MinGW-w64 PE/COFF UEFI application)
-# ---------------------------------------------------------------------------
-
-file(GLOB_RECURSE ORIXIN_INSTALLER_SOURCES CONFIGURE_DEPENDS
-    "${CMAKE_SOURCE_DIR}/o-installer/*/src/*.c")
-
-add_custom_command(
-    OUTPUT "${ORIXIN_INSTALLER_OUTPUT}"
-    COMMAND "${CMAKE_COMMAND}" -E make_directory
-        "${ORIXIN_ARTIFACT_DIR}/installer"
-    COMMAND "${ORIXIN_BOOT_CC_PATH}"
-        -std=gnu11 -fshort-wchar -ffreestanding -fno-stack-protector
-        -Wall -Wextra -Wformat=2 -Wundef -Wstrict-prototypes
-        "-I${CMAKE_SOURCE_DIR}/include"
-        "-I${CMAKE_SOURCE_DIR}/bootloader/include"
-        "-I${CMAKE_SOURCE_DIR}/o-installer/app/include"
-        -nostdlib -Wl,--subsystem,10 -Wl,--entry,efi_main
-        ${ORIXIN_INSTALLER_SOURCES} -o "${ORIXIN_INSTALLER_OUTPUT}"
-    DEPENDS ${ORIXIN_INSTALLER_SOURCES}
-        "${CMAKE_SOURCE_DIR}/o-installer/app/include/o_installer.h"
-    COMMENT "Building ORIXIN OS installer (OINSTALL.EFI)"
-    VERBATIM)
-add_custom_target(o-installer ALL DEPENDS "${ORIXIN_INSTALLER_OUTPUT}")
-
-# ---------------------------------------------------------------------------
-# Kernel (freestanding x86-64 ELF)
-# ---------------------------------------------------------------------------
-
-set(ORIXIN_KERNEL_C_SOURCES
-    kernel/init/kernel.c
-    kernel/video/framebuffer.c
-    kernel/console/console.c
-    kernel/printk/printk.c
-    kernel/log/log.c
-    kernel/shell/shell.c
-    kernel/panic/panic.c
-    kernel/panic/format.c
-    kernel/lib/string.c
-    kernel/lib/format.c
-    mm/memory_init.c
-    mm/pmm/buddy.c
-    mm/page.c
-    drivers/serial/serial.c
-    drivers/pic/pic.c
-    drivers/timer/pit.c
-    drivers/input/ps2.c
-    drivers/input/keyboard.c
-    drivers/input/mouse.c
-    drivers/usb/xhci.c
-    arch/x86_64/gdt/gdt.c
-    arch/x86_64/idt/idt.c
-    arch/x86_64/idt/irq.c
-    arch/x86_64/idt/exception.c
-    tests/memory/memory_map_dump.c
-)
-
-set(ORIXIN_KERNEL_NASM_SOURCES
-    arch/x86_64/boot/kernel_entry.asm
-    arch/x86_64/drivers/port_io.asm
-    arch/x86_64/panic/register_capture.asm
-    arch/x86_64/gdt/gdt_load.asm
-    arch/x86_64/idt/idt_load.asm
-    arch/x86_64/gdt/gdt_read.asm
-    arch/x86_64/idt/exception_handlers.asm
-)
-
-set(ORIXIN_KERNEL_ASM_OBJECTS)
-foreach(source IN LISTS ORIXIN_KERNEL_NASM_SOURCES)
-    set(object "${CMAKE_BINARY_DIR}/obj/kernel/${source}.o")
-    get_filename_component(object_dir "${object}" DIRECTORY)
-    add_custom_command(
-        OUTPUT "${object}"
-        COMMAND "${CMAKE_COMMAND}" -E make_directory "${object_dir}"
-        COMMAND "${ORIXIN_NASM_PATH}" -f elf64 "${CMAKE_SOURCE_DIR}/${source}" -o "${object}"
-        DEPENDS "${CMAKE_SOURCE_DIR}/${source}"
-        COMMENT "NASM ${source}"
-        VERBATIM)
-    list(APPEND ORIXIN_KERNEL_ASM_OBJECTS "${object}")
-endforeach()
-
-add_executable(orixin_kernel ${ORIXIN_KERNEL_C_SOURCES} ${ORIXIN_KERNEL_ASM_OBJECTS})
-set_source_files_properties(${ORIXIN_KERNEL_ASM_OBJECTS} PROPERTIES
-    GENERATED TRUE EXTERNAL_OBJECT TRUE)
-
-target_include_directories(orixin_kernel PRIVATE
-    "${CMAKE_SOURCE_DIR}/include"
-    "${CMAKE_SOURCE_DIR}/kernel/include")
-
-target_compile_options(orixin_kernel PRIVATE
-    -g
-    -Wall -Wextra -Wformat=2 -Wundef -Wstrict-prototypes
-    -ffreestanding -fno-pie -fno-stack-protector -mno-red-zone
-    ${ORIXIN_KERNEL_TARGET_FLAGS_LIST})
-
-target_link_options(orixin_kernel PRIVATE
-    -nostdlib -nodefaultlibs -nostartfiles -no-pie
-    -Wl,-e,kernel_entry
-    "-T${CMAKE_SOURCE_DIR}/kernel/linker.ld"
-    ${ORIXIN_KERNEL_TARGET_FLAGS_LIST}
-    ${ORIXIN_KERNEL_LINKER_FLAGS_LIST})
-
-set_target_properties(orixin_kernel PROPERTIES
-    OUTPUT_NAME kernel
-    SUFFIX ".elf"
-    RUNTIME_OUTPUT_DIRECTORY "${ORIXIN_ARTIFACT_DIR}/kernel"
-    LINK_DEPENDS "${CMAKE_SOURCE_DIR}/kernel/linker.ld")
-
-# ---------------------------------------------------------------------------
-# Rust kernel components (Lemon display protocol, liblemon.a)
-# ---------------------------------------------------------------------------
-
-set(ORIXIN_CARGO "cargo" CACHE STRING "Cargo executable")
-set(ORIXIN_RUST_TOOLCHAIN "nightly" CACHE STRING
-    "rustup toolchain for the Rust crates (empty: use cargo as it is)")
-
-if(IS_ABSOLUTE "${ORIXIN_CARGO}")
-    set(ORIXIN_CARGO_PATH "${ORIXIN_CARGO}")
-else()
-    find_program(ORIXIN_CARGO_PATH NAMES "${ORIXIN_CARGO}" NO_CACHE)
-endif()
-if(NOT ORIXIN_CARGO_PATH)
-    message(FATAL_ERROR
-        "Cargo '${ORIXIN_CARGO}' was not found. Install rustup or configure -DORIXIN_CARGO=/path/to/cargo.")
-endif()
-
-set(_orixin_cargo_toolchain)
-if(ORIXIN_RUST_TOOLCHAIN)
-    set(_orixin_cargo_toolchain "+${ORIXIN_RUST_TOOLCHAIN}")
-endif()
-
-set(ORIXIN_RUST_DIR "${CMAKE_SOURCE_DIR}/rust")
-set(ORIXIN_RUST_TARGET_DIR "${CMAKE_BINARY_DIR}/rust")
-set(ORIXIN_LEMON_LIBRARY
-    "${ORIXIN_RUST_TARGET_DIR}/x86_64-unknown-none/release/liblemon.a")
-
-# This target always runs: cargo does its own dependency tracking, and the
-# kernel is relinked only when liblemon.a actually changes. The working
-# directory matters, because cargo finds rust/.cargo/config.toml from it.
-add_custom_target(lemon
-    COMMAND "${ORIXIN_CARGO_PATH}" ${_orixin_cargo_toolchain}
-        build --release --package lemon-bridge
-        --target-dir "${ORIXIN_RUST_TARGET_DIR}"
-    WORKING_DIRECTORY "${ORIXIN_RUST_DIR}"
-    BYPRODUCTS "${ORIXIN_LEMON_LIBRARY}"
-    COMMENT "Cargo building liblemon.a"
-    USES_TERMINAL
-    VERBATIM)
-
-add_dependencies(orixin_kernel lemon)
-target_include_directories(orixin_kernel PRIVATE "${ORIXIN_RUST_DIR}/include")
-target_link_libraries(orixin_kernel PRIVATE "${ORIXIN_LEMON_LIBRARY}")
-
-add_custom_target(kernel DEPENDS orixin_kernel)
-
-# ---------------------------------------------------------------------------
-# Standalone EFI diagnostic application
-# ---------------------------------------------------------------------------
-
-set(ORIXIN_EFI_TEST_SOURCE "${CMAKE_SOURCE_DIR}/tests/efi/test_app.c")
 set(ORIXIN_EFI_TEST_OUTPUT "${ORIXIN_ARTIFACT_DIR}/tests/efi/TEST.EFI")
-add_custom_command(
-    OUTPUT "${ORIXIN_EFI_TEST_OUTPUT}"
-    COMMAND "${CMAKE_COMMAND}" -E make_directory
-        "${ORIXIN_ARTIFACT_DIR}/tests/efi"
-    COMMAND "${ORIXIN_BOOT_CC_PATH}"
-        -std=gnu11 -fshort-wchar -ffreestanding -fno-stack-protector
-        -Wall -Wextra -Wformat=2 -Wundef -Wstrict-prototypes
-        "-I${CMAKE_SOURCE_DIR}/include"
-        "-I${CMAKE_SOURCE_DIR}/bootloader/include"
-        -nostdlib -Wl,--subsystem,10 -Wl,--entry,efi_main
-        "${ORIXIN_EFI_TEST_SOURCE}" -o "${ORIXIN_EFI_TEST_OUTPUT}"
-    DEPENDS "${ORIXIN_EFI_TEST_SOURCE}"
-    COMMENT "Building standalone UEFI test application"
-    VERBATIM)
-add_custom_target(efi-test DEPENDS "${ORIXIN_EFI_TEST_OUTPUT}")
+
+# Flags shared by every UEFI application.
+set(ORIXIN_UEFI_CFLAGS
+    -std=gnu11 -fshort-wchar -ffreestanding -fno-stack-protector
+    -Wall -Wextra -Wformat=2 -Wundef -Wstrict-prototypes
+    "-I${CMAKE_SOURCE_DIR}/boot/protocol/include"
+    "-I${CMAKE_SOURCE_DIR}/boot/uefi-api/include"
+    "-I${CMAKE_SOURCE_DIR}/boot/uefi-loader/include")
+set(ORIXIN_UEFI_LDFLAGS -nostdlib -Wl,--subsystem,10 -Wl,--entry,efi_main)
+
+# Modules. display and drivers must come before kernel, which links them.
+include(cmake/orixin_module.cmake)
+add_subdirectory(boot/protocol)
+set_property(GLOBAL APPEND PROPERTY ORIXIN_KERNEL_INCLUDES
+    "${CMAKE_SOURCE_DIR}/boot/uefi-api/include")
+add_subdirectory(boot/uefi-loader)
+add_subdirectory(installer)
+add_subdirectory(display)
+add_subdirectory(drivers/serial)
+add_subdirectory(drivers/pic)
+add_subdirectory(drivers/pit)
+add_subdirectory(drivers/ps2)
+add_subdirectory(drivers/xhci)
+add_subdirectory(kernel)
+
 add_custom_target(efi-test-deploy
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/orixin.py"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/devtool/src/orixin.py"
         install-efi-test
         --efi-test "${ORIXIN_EFI_TEST_OUTPUT}"
         --esp-image "${ORIXIN_ESP_IMAGE}"
@@ -329,19 +131,12 @@ add_custom_target(efi-test-deploy
     COMMENT "Installing TEST.EFI into the ESP image")
 add_custom_target(efi-test-run
     COMMAND "${CMAKE_COMMAND}" -E env ${_orixin_runtime_env}
-        "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/orixin.py" run
+        "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/devtool/src/orixin.py" run
         --esp-image "${ORIXIN_ESP_IMAGE}"
     DEPENDS efi-test-deploy
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     USES_TERMINAL
     COMMENT "Launching QEMU with the standalone EFI test installed")
-
-# The memory-map diagnostic is compiled into orixin_kernel and is invoked by
-# kernel/init/kernel.c after boot information validation.
-add_custom_target(test-memory-map
-    DEPENDS orixin_kernel
-    COMMENT "Building kernel with the UEFI memory-map diagnostic")
-add_custom_target(test DEPENDS test-memory-map efi-test)
 
 # ---------------------------------------------------------------------------
 # Host-side validation, ESP image, QEMU, and GDB
@@ -357,20 +152,22 @@ set(_check_c_env
     "KERNEL_TARGET_FLAGS=${_check_kernel_target_flags}")
 add_custom_target(check-c
     COMMAND "${CMAKE_COMMAND}" -E env ${_check_c_env}
-        "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/check-c-syntax.py"
+        "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/quality/src/check_c_syntax.py"
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     USES_TERMINAL
     COMMENT "Checking kernel and UEFI C source syntax")
 
 add_custom_command(
     OUTPUT "${ORIXIN_ESP_IMAGE}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/orixin.py" esp
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/devtool/src/orixin.py" esp
         --bootloader "${ORIXIN_BOOTLOADER_OUTPUT}"
         --kernel "${ORIXIN_KERNEL_OUTPUT}"
         --esp-image "${ORIXIN_ESP_IMAGE}"
         --installer "${ORIXIN_INSTALLER_OUTPUT}"
         --size-mib "${ORIXIN_ESP_SIZE_MIB}"
-    DEPENDS bootloader orixin_kernel o-installer "${CMAKE_SOURCE_DIR}/scripts/orixin.py"
+    DEPENDS bootloader orixin_kernel installer
+        "${ORIXIN_BOOTLOADER_OUTPUT}" "${ORIXIN_INSTALLER_OUTPUT}"
+        "${CMAKE_SOURCE_DIR}/tools/devtool/src/orixin.py"
     COMMENT "Creating FAT32 EFI System Partition image"
     VERBATIM)
 add_custom_target(esp DEPENDS "${ORIXIN_ESP_IMAGE}")
@@ -385,7 +182,7 @@ endif()
 
 add_custom_target(run
     COMMAND "${CMAKE_COMMAND}" -E env ${_orixin_runtime_env}
-        "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/orixin.py" run
+        "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/devtool/src/orixin.py" run
         --esp-image "${ORIXIN_ESP_IMAGE}"
     DEPENDS esp
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
@@ -394,7 +191,7 @@ add_custom_target(run
 
 add_custom_target(debug
     COMMAND "${CMAKE_COMMAND}" -E env ${_orixin_runtime_env}
-        "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/orixin.py" debug
+        "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/devtool/src/orixin.py" debug
         --esp-image "${ORIXIN_ESP_IMAGE}"
     DEPENDS esp
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
@@ -402,26 +199,39 @@ add_custom_target(debug
     COMMENT "Launching ORIXIN OS in QEMU with GDB stub")
 
 add_custom_target(debug-gdb
-    COMMAND "${ORIXIN_GDB}" -x "${CMAKE_SOURCE_DIR}/scripts/kernel.gdb"
+    COMMAND "${ORIXIN_GDB}" -x "${CMAKE_SOURCE_DIR}/tools/devtool/src/kernel.gdb"
         "${ORIXIN_KERNEL_OUTPUT}"
     DEPENDS orixin_kernel
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     USES_TERMINAL
     COMMENT "Connecting GDB to the QEMU remote stub")
 
+add_custom_target(unit-test
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/quality/src/run_tests.py" --quick
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    USES_TERMINAL)
+add_custom_target(boot-test
+    COMMAND "${CMAKE_COMMAND}" -E env ${_orixin_runtime_env}
+        "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tests/integration/src/boot_test.py"
+        --esp-image "${ORIXIN_ESP_IMAGE}"
+    DEPENDS esp
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    USES_TERMINAL)
+
 add_custom_target(help-orixin
     COMMAND "${CMAKE_COMMAND}" -E echo "ORIXIN OS CMake targets:"
     COMMAND "${CMAKE_COMMAND}" -E echo "  all             Build the UEFI bootloader and kernel (default)"
     COMMAND "${CMAKE_COMMAND}" -E echo "  bootloader      Build BOOTX64.EFI"
     COMMAND "${CMAKE_COMMAND}" -E echo "  kernel          Build kernel.elf"
-    COMMAND "${CMAKE_COMMAND}" -E echo "  o-installer     Build OINSTALL.EFI (installer)"
+    COMMAND "${CMAKE_COMMAND}" -E echo "  installer       Build INSTALL.EFI"
     COMMAND "${CMAKE_COMMAND}" -E echo "  esp             Create the FAT32 ESP image"
     COMMAND "${CMAKE_COMMAND}" -E echo "  run             Build and launch QEMU"
     COMMAND "${CMAKE_COMMAND}" -E echo "  debug           Launch QEMU paused with a GDB stub"
-    COMMAND "${CMAKE_COMMAND}" -E echo "  debug-gdb       Attach GDB using scripts/kernel.gdb"
+    COMMAND "${CMAKE_COMMAND}" -E echo "  debug-gdb       Attach GDB using tools/devtool/src/kernel.gdb"
     COMMAND "${CMAKE_COMMAND}" -E echo "  check-c         Run host-compiler syntax checks"
-    COMMAND "${CMAKE_COMMAND}" -E echo "  test            Build kernel diagnostic and standalone EFI test"
-    COMMAND "${CMAKE_COMMAND}" -E echo "  efi-test        Build tests/efi/test_app.c"
+    COMMAND "${CMAKE_COMMAND}" -E echo "  unit-test       Run host unit and structure tests"
+    COMMAND "${CMAKE_COMMAND}" -E echo "  boot-test       Boot in QEMU and check the kernel logs"
+    COMMAND "${CMAKE_COMMAND}" -E echo "  efi-test        Build the chain-load test application"
     COMMAND "${CMAKE_COMMAND}" -E echo "  efi-test-deploy Install TEST.EFI into the generated ESP image"
     COMMAND "${CMAKE_COMMAND}" -E echo "  efi-test-run    Launch QEMU with TEST.EFI installed"
     COMMAND "${CMAKE_COMMAND}" -E echo "  clean           Remove generated build artifacts"

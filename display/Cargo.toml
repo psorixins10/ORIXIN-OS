@@ -17,11 +17,8 @@
 [workspace]
 resolver = "3"
 members = [
-    "lemon/bridge",
-    "lemon/compositor",
-    "lemon/protocol",
-    "lemon/queue",
-    "lemon/surface",
+    "ffi",
+    "protocol",
 ]
 
 [workspace.package]

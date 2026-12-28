@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boot OINSTALL.EFI in a graphical QEMU/OVMF window (Linux and Windows)."""
+"""Boot INSTALL.EFI in a graphical QEMU/OVMF window (Linux and Windows)."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_EFI = ROOT / "build" / "artifacts" / "installer" / "OINSTALL.EFI"
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_EFI = ROOT / "build" / "artifacts" / "installer" / "INSTALL.EFI"
 
 
 def find_tool(env_name: str, candidates: tuple[str, ...]) -> str:
@@ -87,7 +87,7 @@ def run(args: argparse.Namespace) -> int:
     if not efi.is_file():
         raise RuntimeError(
             f"Installer EFI not found: {efi}\n"
-            "Build it first with: cmake --build build --target o-installer"
+            "Build it first with: cmake --build build --target installer"
         )
 
     qemu = find_tool("QEMU", ("qemu-system-x86_64", "qemu-system-x86_64.exe"))
@@ -145,11 +145,11 @@ def run(args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Boot OINSTALL.EFI in QEMU using OVMF."
+        description="Boot INSTALL.EFI in QEMU using OVMF."
     )
     parser.add_argument(
         "--efi", type=Path, default=DEFAULT_EFI,
-        help="Path to OINSTALL.EFI (default: build/artifacts/installer/OINSTALL.EFI)",
+        help="Path to INSTALL.EFI (default: build/artifacts/installer/INSTALL.EFI)",
     )
     parser.add_argument(
         "--display", default=None,

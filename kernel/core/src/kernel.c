@@ -34,10 +34,10 @@
 #include "orixin/drivers/input/keyboard.h"
 #include "orixin/drivers/input/mouse.h"
 #include "orixin/drivers/usb/xhci.h"
-#include "orixin/tests/memory/memory_map_dump.h"
+#include "orixin/mm/memory_map_dump.h"
 #include "orixin/log/log.h"
 #include "orixin/shell/shell.h"
-#include "lemon.h"
+#include "orixin/display/display.h"
 
 /**
  * Halt the processor when early kernel initialization fails.
@@ -116,7 +116,7 @@ static _Noreturn void desktop_unavailable(void)
     char key;
 
     console_clear();
-    console_headLine("ORIXIN OS", 40, 40, 3, ORIXIN_COLOR_WHITE);
+    console_draw_heading("ORIXIN OS", 40, 40, 3, ORIXIN_COLOR_WHITE);
     printk_color("\nThe desktop is under development.\n",
                  ORIXIN_COLOR_YELLOW);
     printk("Please boot in debug mode instead.\n\n");
@@ -203,7 +203,7 @@ void kernel_main(ORIXIN_BOOT_INFO *BootInfo)
     console_init(BootInfo);
     console_clear();
 
-    console_headLine(
+    console_draw_heading(
         "Welcome to ORIXIN OS",
         40,
         40,
@@ -304,17 +304,17 @@ void kernel_main(ORIXIN_BOOT_INFO *BootInfo)
     KLOG_INFO(CPU, "IDT loaded (exceptions and IRQ stubs installed)");
 
     /*
-     * Confirm that C can call the Rust Lemon library and that the two
+     * Confirm that C can call the Rust display library and that the two
      * agree on the protocol. This is a link check: nothing is drawn yet.
      */
-    const uint32_t lemon_magic = lemon_ping();
+    const uint32_t display_magic = orixin_display_ping();
 
-    if (lemon_magic == LEMON_MAGIC)
-        KLOG_INFO(VIDEO, "Lemon linked, protocol magic 0x%x",
-                  (unsigned)lemon_magic);
+    if (display_magic == ORIXIN_DISPLAY_MAGIC)
+        KLOG_INFO(VIDEO, "display library linked, protocol magic 0x%x",
+                  (unsigned)display_magic);
     else
-        KLOG_ERROR(VIDEO, "Lemon link check failed: got 0x%x",
-                   (unsigned)lemon_magic);
+        KLOG_ERROR(VIDEO, "display library link check failed: got 0x%x",
+                   (unsigned)display_magic);
 
     /*
      * Import the final UEFI memory map before initializing subsystems
@@ -343,7 +343,7 @@ void kernel_main(ORIXIN_BOOT_INFO *BootInfo)
               (unsigned long)buddy_stats.free_pages);
 
     /* Record the imported memory map (view: "log show memory"). */
-    orixin_test_dump_memory_map(BootInfo);
+    orixin_memory_map_dump(BootInfo);
 
     /*
      * Hardware interrupts.

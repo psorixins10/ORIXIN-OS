@@ -17,7 +17,7 @@
 #include <boot/boot_menu.h>
 #include <graphics/graphics.h>
 #include <input/keyboard.h>
-#include <boot/boot_tunables&types.h>
+#include <boot/boot_tunables.h>
 
 /**
  * Initialize the boot graphics environment and run the boot menu.

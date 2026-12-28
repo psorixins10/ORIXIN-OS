@@ -1,26 +1,28 @@
 #!/usr/bin/env sh
+# SPDX-License-Identifier: Apache-2.0
 #
-# Builds and runs the host-side boot menu and boot information tests43.
+# Builds and runs the host-side boot menu and boot information tests.
 # Needs a host gcc and, for PNG output, python3 with Pillow.
 #
 set -eu
 
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-ROOT=$(CDPATH= cd -- "$HERE/../.." && pwd)
+ROOT=$(CDPATH= cd -- "$HERE/../../../.." && pwd)
+LOADER=$ROOT/boot/uefi-loader
 OUT=${OUT:-$HERE/out}
 mkdir -p "$OUT"
 
 CFLAGS="-std=gnu11 -fshort-wchar -Wall -Wextra -Wno-unused-parameter \
-  -I$ROOT/include -I$ROOT/bootloader/include"
+  -I$ROOT/boot/protocol/include -I$ROOT/boot/uefi-api/include -I$LOADER/include"
 
 # Boot information: checks every field BootInfoCreate() fills.
-gcc $CFLAGS "$HERE/boot_info_test.c" "$ROOT/bootloader/src/boot/boot_info.c" -o "$OUT/boot_info_test"
+gcc $CFLAGS "$HERE/boot_info_test.c" "$LOADER/src/boot/boot_info.c" -o "$OUT/boot_info_test"
 "$OUT/boot_info_test"
 
 # Boot menu: ORIXIN_UI_HOST_TEST swaps the TSC clock for the fake one.
 gcc -O2 $CFLAGS -DORIXIN_UI_HOST_TEST "$HERE/menu_host.c" \
-  "$ROOT/bootloader/src/boot/boot_menu.c" "$ROOT/bootloader/src/boot/ui/ui_graphics.c" \
-  "$ROOT/bootloader/src/graphics/graphics.c" \
+  "$LOADER/src/boot/boot_menu.c" "$LOADER/src/boot/ui/ui_graphics.c" \
+  "$LOADER/src/graphics/graphics.c" \
   -o "$OUT/menu_host"
 
 # usage: menu_host <scenario> [width height pixel_format extra_entries]

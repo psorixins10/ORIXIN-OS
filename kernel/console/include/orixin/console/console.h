@@ -51,7 +51,7 @@ void console_writeLine(
  * @param scale  Font scaling factor.
  * @param color  Foreground color used for the heading.
  */
-void console_headLine(
+void console_draw_heading(
     const char *string,
     uint32_t x,
     uint32_t y,

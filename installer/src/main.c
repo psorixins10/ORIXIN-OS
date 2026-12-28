@@ -16,13 +16,13 @@
 #include <uefi/efi_types.h>
 #include <uefi/efi_system_table.h>
 
-#include <o_installer.h>
+#include <installer.h>
 
 /*
  * ORIXIN OS installer entry point.
  *
  * The installer is a standalone UEFI application (PE/COFF, subsystem 10).
- * Firmware or the ORIXIN boot menu loads it from EFI/BOOT/OINSTALL.EFI.
+ * Firmware or the ORIXIN boot menu loads it from EFI/BOOT/INSTALL.EFI.
  * At this stage it only proves the launch path works: it prints a
  * message, waits for a key, and returns control to the firmware.
  */
@@ -35,7 +35,7 @@ EFI_STATUS EFIAPI efi_main(
 
     SystemTable->ConOut->OutputString(
         SystemTable->ConOut,
-        L"\r\n" O_INSTALLER_NAME L" v" O_INSTALLER_VERSION L"\r\n"
+        L"\r\n" ORIXIN_INSTALLER_NAME L" v" ORIXIN_INSTALLER_VERSION L"\r\n"
     );
 
     SystemTable->ConOut->OutputString(

@@ -16,7 +16,7 @@
 #include <boot/ui/ui_graphics.h>
 #include <graphics/graphics.h>
 #include <boot/ui/ui_font_data.h>
-#include <boot/boot_tunables&types.h>
+#include <boot/boot_tunables.h>
 
 static UINTN GetStringLength(const CHAR16 *Text)
 {

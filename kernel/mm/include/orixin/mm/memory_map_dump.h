@@ -23,6 +23,6 @@
  *
  * @param boot_info Boot information containing the memory-map metadata.
  */
-void orixin_test_dump_memory_map(const ORIXIN_BOOT_INFO *boot_info);
+void orixin_memory_map_dump(const ORIXIN_BOOT_INFO *boot_info);
 
 #endif

@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 
 DEFAULT_BUILD_DIR = ROOT / "build"
 ESP_IMAGE = DEFAULT_BUILD_DIR / "esp" / "esp.img"
@@ -108,7 +108,7 @@ def build_esp(
     """
     Create and populate a FAT32 EFI System Partition image.
 
-    When an installer is supplied it is copied to EFI/BOOT/OINSTALL.EFI,
+    When an installer is supplied it is copied to EFI/BOOT/INSTALL.EFI,
     where the ORIXIN boot menu discovers it like any other EFI application.
 
     The image is recreated before files are copied so that obsolete
@@ -197,7 +197,7 @@ def build_esp(
             "-i",
             str(esp_image),
             str(installer),
-            "::/EFI/BOOT/OINSTALL.EFI",
+            "::/EFI/BOOT/INSTALL.EFI",
         ])
 
     try:
@@ -400,8 +400,6 @@ def clean() -> None:
     """
     for relative in (
         "build",
-        "bootloader/build",
-        "kernel/build",
     ):
         path = ROOT / relative
 
@@ -458,7 +456,7 @@ def main() -> int:
         "--installer",
         type=Path,
         default=None,
-        help="Optional OINSTALL.EFI to place in EFI/BOOT",
+        help="Optional INSTALL.EFI to place in EFI/BOOT",
     )
 
     install_parser = subparsers.add_parser(

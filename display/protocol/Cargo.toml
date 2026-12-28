@@ -11,10 +11,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-# Lemon wire format: constants and message layouts.
+# Display protocol wire format: constants and message layouts.
 
 [package]
-name = "lemon-protocol"
+name = "orixin-display-protocol"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

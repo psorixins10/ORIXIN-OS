@@ -14,7 +14,7 @@
  */
 
 /*!
- * Lemon wire format.
+ * Display protocol wire format.
  *
  * Only the protocol magic exists so far. The message structures are
  * added in Step 2.
@@ -22,5 +22,5 @@
 
 #![no_std]
 
-/** Protocol identification value, "LEMN". Must match lemon.h. */
-pub const LEMON_MAGIC: u32 = 0x4C45_4D4E;
+/** Protocol identification value, "ODSP". Must match orixin/display/display.h. */
+pub const ORIXIN_DISPLAY_MAGIC: u32 = 0x4F44_5350;

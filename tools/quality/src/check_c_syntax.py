@@ -26,7 +26,13 @@ import sys
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
+
+KERNEL_MODULES = [
+    path for path in [*ROOT.glob("kernel/*"), ROOT / "kernel/arch/x86_64",
+                      *ROOT.glob("drivers/*")]
+    if (path / "src").is_dir()
+]
 
 WARNINGS = [
     "-Wall",
@@ -106,20 +112,21 @@ def main() -> int:
 
         kernel_sources = sorted(
             path
-            for directory in (
-                ROOT / "kernel",
-                ROOT / "drivers",
-                ROOT / "arch" / "x86_64",
-                ROOT / "mm",
-                ROOT / "tests" / "memory",
-            )
-            for path in directory.rglob("*.c")
+            for module in KERNEL_MODULES
+            for path in (module / "src").rglob("*.c")
         )
 
         boot_sources = sorted(
-            (ROOT / "bootloader" / "src").rglob("*.c")
+            (ROOT / "boot/uefi-loader/src").rglob("*.c")
         )
-        boot_sources.append(ROOT / "tests" / "efi" / "test_app.c")
+        boot_sources += sorted((ROOT / "installer/src").rglob("*.c"))
+        boot_sources.append(ROOT / "boot/uefi-loader/tests/chainload/test_app.c")
+
+        include_flags = [
+            f"-I{(path / 'include').relative_to(ROOT).as_posix()}"
+            for path in [ROOT / "boot/protocol", ROOT / "boot/uefi-api",
+                         ROOT / "display/ffi", *KERNEL_MODULES]
+        ]
 
         check_sources(
             "Checking kernel C sources",
@@ -134,11 +141,7 @@ def main() -> int:
                 "-mno-red-zone",
             ]
             + WARNINGS
-            + [
-                "-Iinclude",
-                "-Ikernel/include",
-                "-Irust/include",
-            ],
+            + include_flags,
         )
 
         check_sources(
@@ -152,8 +155,10 @@ def main() -> int:
             ]
             + WARNINGS
             + [
-                "-Iinclude",
-                "-Ibootloader/include",
+                "-Iboot/protocol/include",
+                "-Iboot/uefi-api/include",
+                "-Iboot/uefi-loader/include",
+                "-Iinstaller/include",
             ],
         )
 

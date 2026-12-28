@@ -13,26 +13,26 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#ifndef ORIXIN_LEMON_H
-#define ORIXIN_LEMON_H
+#ifndef ORIXIN_DISPLAY_H
+#define ORIXIN_DISPLAY_H
 
 #include <stdint.h>
 
 /*
- * C ABI of the Lemon display protocol.
+ * C ABI of the ORIXIN display protocol.
  *
  * The functions declared here are implemented in Rust, in
- * rust/lemon/bridge. Keep this header and that crate in step.
+ * display/ffi. Keep this header and that crate in step.
  */
 
-/* Protocol identification value, "LEMN". */
-#define LEMON_MAGIC 0x4C454D4Eu
+/* Protocol identification value, "ODSP". */
+#define ORIXIN_DISPLAY_MAGIC 0x4F445350u
 
 /**
  * Check that the Rust library is linked and callable.
  *
- * @return LEMON_MAGIC.
+ * @return ORIXIN_DISPLAY_MAGIC.
  */
-uint32_t lemon_ping(void);
+uint32_t orixin_display_ping(void);
 
-#endif /* ORIXIN_LEMON_H */
+#endif /* ORIXIN_DISPLAY_H */

@@ -36,7 +36,7 @@
 #include <orixin/lib/format.h>
 #include <orixin/log/log.h>
 #include <orixin/mm/memory_map.h>
-#include <orixin/tests/memory/memory_map_dump.h>
+#include <orixin/mm/memory_map_dump.h>
 
 #define MM_TYPE_COUNT 16U
 
@@ -90,7 +90,7 @@ static void format_size(char *buffer, size_t capacity, uint64_t bytes)
  *
  * Invalid map metadata is rejected before descriptor traversal.
  */
-void orixin_test_dump_memory_map(const ORIXIN_BOOT_INFO *boot_info)
+void orixin_memory_map_dump(const ORIXIN_BOOT_INFO *boot_info)
 {
     if (boot_info == NULL)
     {

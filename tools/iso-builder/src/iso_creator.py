@@ -35,8 +35,8 @@ from typing import List, Optional
 SCRIPT_PATH = Path(__file__).resolve()
 
 # The script is located at tools/iso-creator/iso_creator.py.
-# parents[2] resolves to the ORIXIN OS project root.
-REPO_ROOT = SCRIPT_PATH.parents[2]
+# parents[3] resolves to the ORIXIN OS project root.
+REPO_ROOT = SCRIPT_PATH.parents[3]
 
 DEFAULT_BUILD_DIR = REPO_ROOT / "build"
 DEFAULT_OUTPUT = REPO_ROOT / "orixin-os.iso"
