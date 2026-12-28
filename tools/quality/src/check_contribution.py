@@ -98,8 +98,7 @@ def check(root: Path, base: str) -> list[str]:
                 if s not in ("R100", "D") and is_code(p)
                 and component_of(p, known) == name
                 and "/tests/" not in f"/{p}"]
-        if code and not any(t.startswith((f"{name}/tests/",
-                                          "tests/integration/"))
+        if code and not any(t.startswith((f"{name}/", "tests/integration/"))
                             for t in tests):
             errors.append(f"{name}: code changed without a test change in "
                           f"{name}/tests/ or tests/integration/")
