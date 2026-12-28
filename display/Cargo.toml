@@ -1,0 +1,33 @@
+# ORIXIN OS
+# x86-64 Operating System
+#
+# Copyright (c) 2026 ORIXIN OS Contributors
+#
+# Author:     Parav Sharma (PSOrixins)
+# Contact:    psorixins@gmail.com
+#
+# Licensed under the Apache License, Version 2.0.
+# See the LICENSE file in the project root for details.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Cargo workspace for the ORIXIN OS components written in Rust.
+# Each module of a component is its own crate with src/ and tests/.
+
+[workspace]
+resolver = "3"
+members = [
+    "ffi",
+    "protocol",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+debug = true            # Keep symbols for GDB, like the C kernel's -g.
+codegen-units = 1

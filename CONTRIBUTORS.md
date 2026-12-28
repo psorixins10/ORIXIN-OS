@@ -18,7 +18,7 @@ Contributions of any kind are appreciated, including code, bug reports, document
 
 If you contribute to this project, you may be added to this list.
 
-Read
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 Contributions can include:
 

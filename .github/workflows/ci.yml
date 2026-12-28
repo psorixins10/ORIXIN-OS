@@ -1,0 +1,45 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: >-
+          python3 tools/quality/src/check_contribution.py
+          --base "${{ github.event.pull_request.base.sha }}"
+
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64 nasm ninja-build mtools qemu-system-x86 ovmf
+          rustup toolchain install nightly --profile minimal --component rust-src
+      - run: python3 tools/quality/src/run_tests.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boot-test-logs
+          path: build/boot-test/
+
+  gate:
+    if: always()
+    needs: [policy, build-and-test]
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          test "${{ needs.build-and-test.result }}" = success
+          case "${{ needs.policy.result }}" in success|skipped) ;; *) exit 1 ;; esac

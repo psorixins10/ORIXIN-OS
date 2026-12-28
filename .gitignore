@@ -39,8 +39,6 @@
 *.out
 *.app
 
-# Cargo output from running cargo by hand in rust/
-rust/target/
 
 # Build directories
 build/
@@ -86,3 +84,9 @@ __pycache__
 # Compressed files
 *.zip
 *.rar
+# Old location of Cargo output, still on disk in older clones
+rust/target/
+
+# Host test output
+**/tests/host/out/
+display/target/
