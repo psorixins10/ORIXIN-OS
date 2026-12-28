@@ -55,6 +55,10 @@ An older [physical-machine boot recording](docs/media/physical-boot.webp) also
 exists. The project reports successful boots on a Lenovo (Intel i5-13450HX) and
 an ASUS (AMD Ryzen 9 8940HX) machine, from before the current layout.
 
+<p align="center">
+  <img src="docs/media/orixin-qemu-boot.webp" alt="ORIXIN OS qemu boot" width="85%">
+</p>
+
 ## License
 
 [Apache-2.0](LICENSE). Third-party material is listed in [NOTICE](NOTICE).
