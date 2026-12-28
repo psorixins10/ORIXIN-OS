@@ -114,3 +114,10 @@ AI IS A DEVELOPMENT TOOL, NOT A SUBSTITUTE FOR HUMAN ENGINEERING.
 ORIXIN OS welcomes responsible AI-assisted contributions, provided
 that every contribution is understood, reviewed, verified, and
 properly disclosed by the human contributor.
+
+9. SIGN-OFF
+-----------
+
+AI tools MUST NOT add a Signed-off-by line or approve a change. The sign-off
+is a person's certification of the right to submit the work and of
+responsibility for it.

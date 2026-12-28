@@ -30,7 +30,7 @@ Use the ELF file when loading kernel symbols into GDB. The ESP image contains th
 The debug launcher is:
 
 ```text
-scripts/debug-qemu.sh
+cmake --build build --target debug
 ```
 
 It uses the existing UEFI firmware, bootable ESP image, VGA configuration, and serial output configuration, with these additional QEMU options:
@@ -61,7 +61,7 @@ cmake --build build --target debug-gdb
 The CMake target invokes:
 
 ```bash
-gdb -x scripts/kernel.gdb build/artifacts/kernel/kernel.elf
+gdb -x tools/devtool/src/kernel.gdb build/artifacts/kernel/kernel.elf
 ```
 
 The GDB command file contains:

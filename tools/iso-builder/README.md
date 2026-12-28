@@ -1,6 +1,6 @@
 # ORIXIN OS ISO Builder
 
-> **Note:** If you want less manual setup, use the [USB Creator](../usb-creator/README.md) instead.
+> **Note:** If you want less manual setup, use the [USB Creator](../usb-writer/README.md) instead.
 
 `iso_creator.py` creates a UEFI-bootable `orixin-os.iso` from the ORIXIN OS CMake build artifacts. It supports **Linux and Windows** and uses Python to orchestrate CMake and `xorriso`.
 
@@ -74,7 +74,7 @@ Then create the ISO.
 **Linux**
 
 ```bash
-python3 tools/iso-creator/iso_creator.py
+python3 tools/iso-builder/src/iso_creator.py
 ```
 
 **Windows PowerShell**
@@ -106,19 +106,19 @@ Examples:
 Create an ISO at a custom location:
 
 ```bash
-python3 tools/iso-creator/iso_creator.py --output releases/orixin-os.iso
+python3 tools/iso-builder/src/iso_creator.py --output releases/orixin-os.iso
 ```
 
 Use an existing build without invoking CMake:
 
 ```bash
-python3 tools/iso-creator/iso_creator.py --no-build
+python3 tools/iso-builder/src/iso_creator.py --no-build
 ```
 
 Use a non-default CMake build directory:
 
 ```bash
-python3 tools/iso-creator/iso_creator.py --build-dir out/build --output out/orixin-os.iso
+python3 tools/iso-builder/src/iso_creator.py --build-dir out/build --output out/orixin-os.iso
 ```
 
 On Windows, use `py -3` and Windows path separators as appropriate.
@@ -222,3 +222,7 @@ build/
 ## License
 
 This utility is distributed under the Apache License, Version 2.0. See the project's `LICENSE` file for details.
+
+## Testing and limitations
+
+No automated test. Building an ISO with `--no-build` was checked once on Linux; booting that ISO was not.

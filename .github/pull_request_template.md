@@ -1,16 +1,11 @@
-## What and why
+<!-- Details belong in changes/NNNN-name.md, which CI checks. -->
 
-## In my own words: how it works
+Change record: `changes/`
 
-## What can fail, and what happens then
+Closes #
 
-## Testing (say what you actually ran)
-- [ ] QEMU
-- [ ] Real hardware (machine: )
-- [ ] Not tested, because:
-
-## AI assistance (see AIPOLICY)
-Tool, files and what it did:
-
-- [ ] I read the whole diff and can explain every line.
-- [ ] This PR does one thing.
+- [ ] A maintainer accepted the issue before I started (or this is trivial)
+- [ ] One logical change; commits are signed off (`git commit -s`)
+- [ ] `python3 tools/quality/src/run_tests.py` passes
+- [ ] The change record states limitations and what I did not test
+- [ ] AI assistance is disclosed, and I can explain every line

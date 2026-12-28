@@ -1,0 +1,15 @@
+ORIXIN OS
+Copyright 2026 PSOrixins and ORIXIN OS contributors.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This project includes third-party material under other licenses:
+
+  Inter typeface (glyph data derived from it)
+  Copyright The Inter Project Authors
+  SIL Open Font License 1.1
+  Files:   boot/uefi-loader/include/boot/ui/ui_font_data.h
+  License: boot/uefi-loader/licenses/
+
+The Apache License does not replace the license of third-party material.
+The ORIXIN OS name and branding are not granted by the Apache License.

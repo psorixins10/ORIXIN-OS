@@ -1,43 +1,13 @@
-# rust
+# Display protocol
 
-Kernel components written in `#![no_std]` Rust.
+Rust, `no_std`. `protocol/` holds wire constants; `ffi/` is the C interface (`orixin/display/display.h`) built as `liborixin_display.a`.
 
-## Layout
+`protocol` depends on no other crate here; `ffi` may depend on the others. Planned, not started: message queue, surfaces, compositor. Needs rustup `nightly` with `rust-src`.
 
-    rust/
-    ├── Cargo.toml              workspace
-    ├── .cargo/config.toml      target, build-std, code model
-    ├── rustfmt.toml            brace style matching the C sources
-    ├── include/lemon.h         C ABI header
-    └── lemon/                  Lemon display protocol
-        ├── bridge/{src,tests}      C ABI, builds liblemon.a
-        ├── protocol/{src,tests}    wire format
-        ├── queue/{src,tests}       message ring
-        ├── surface/{src,tests}     client surfaces
-        └── compositor/{src,tests}  composition and input routing
+## Testing
 
-A new module is a new directory with its own `Cargo.toml`, `src/` and
-`tests/`, added to `members` in `rust/Cargo.toml`.
+`cargo +nightly host-test` in this folder. The boot test checks the C-to-Rust link.
 
-`protocol` depends on no other Lemon crate. `queue` and `surface` may
-depend on `protocol`, `compositor` on those three, and `bridge` on all of
-them.
+## Limitations
 
-## Build
-
-The normal CMake build runs cargo and links `liblemon.a` into the kernel.
-It needs a rustup `nightly` toolchain with `rust-src` and the
-`x86_64-unknown-none` target.
-
-## Test
-
-Host unit tests (x86-64 Linux), run from inside `rust/`:
-
-    cargo +nightly host-test
-
-## Status
-
-Step 1 only: `lemon_ping()` proves that C can call Rust.
-
-AI disclosure (per AIPOLICY): the files under `rust/` were written with
-Claude (Anthropic); needs human review.
+Only a link check exists; there is no protocol yet. Keep `display.h` and `ffi/src/lib.rs` in step by hand.

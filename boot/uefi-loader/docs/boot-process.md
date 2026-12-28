@@ -41,7 +41,7 @@ The System Table provides access to the UEFI interfaces required during the
 boot phase.
 
 ## ORIXIN BOOT ARCHITECTURE
-![ORIXIN Boot](ORIXIN-Boot-Arch.png)
+![ORIXIN Boot](../../../docs/media/boot-architecture.png)
 
 ## Current Boot Flow
 
@@ -181,7 +181,7 @@ It is not the map used for the final `ExitBootServices()` transition.
 
 See:
 
-- [Memory Map](../uefi/memory-map.md)
+- [Memory Map](../../uefi-api/docs/memory-map.md)
 
 ## Boot Information
 
@@ -218,7 +218,7 @@ after UEFI Boot Services are no longer available.
 
 See:
 
-- [Boot Protocol](boot-protocol.md)
+- [Boot Protocol](../../protocol/docs/boot-protocol.md)
 - [Boot Menu](boot-menu.md)
 
 ## Final Memory Map

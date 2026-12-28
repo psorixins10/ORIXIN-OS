@@ -11,7 +11,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-# C ABI of display. This crate produces liblemon.a.
+# C ABI of the display protocol. This crate produces liborixin_display.a.
 
 [package]
 name = "orixin-display-ffi"

@@ -1,123 +1,47 @@
 # ORIXIN OS
 
-**ORIXIN OS** is an experimental, open-source operating system being developed
-from the ground up. The current implementation targets x86-64 UEFI systems and
-focuses on establishing a small, understandable kernel foundation.
+An experimental operating system for x86-64 UEFI machines, written from scratch
+in C, assembly and Rust. It boots to a developer shell that reads kernel logs.
+It has no user space, scheduler, filesystem or virtual memory management yet.
 
-> **Project status:** early development. Interfaces and implementation details
-> may change. Documentation distinguishes implemented behavior from research
-> and planned work; do not interpret a design document as a shipped feature.
+![Boot menu](docs/media/boot-menu.png)
 
-## Repository layout
+## Start here
 
-```text
-.
-├── arch/          # CPU architecture code and assembly entry points
-├── bootloader/    # UEFI application and boot protocol implementation
-├── docs/          # Architecture, design, boot, and research documentation
-├── drivers/       # Kernel device drivers
-├── include/       # Interfaces shared across build components
-├── kernel/        # Kernel initialization, console, panic, and video
-├── mm/            # Memory-management work
-├── sched/         # Scheduling and process-management work
-├── fs/            # Filesystem and VFS work
-├── scripts/       # Build, emulator, and debugging helpers
-├── CMakeLists.txt # Complete CMake build configuration
-├── CMakePresets.json # Ninja build preset
-└── cmake/        # Build-system documentation and configuration
+| I want to | Read |
+| --- | --- |
+| Build and run it | [Building](docs/guides/building.md) |
+| Run it on a real machine | [Running on hardware](docs/guides/running-on-hardware.md) |
+| Understand how it fits together | [Architecture](docs/architecture/overview.md) |
+| Find something in the tree | [Repository layout](docs/architecture/repository-layout.md) |
+| Change anything | [Contributing](CONTRIBUTING.md) — applies to everyone, maintainers included |
+
+## Quick start (Linux, WSL2)
+
+```sh
+cmake --preset default
+cmake --build build --target run
 ```
 
-Directories may contain work in progress. See the documentation index for
-implementation status and subsystem notes.
+Choose **debug mode** in the boot menu to reach the shell. A normal boot stops
+at a "desktop is under development" screen.
 
-## Boot flow
+## Test
 
-```text
-UEFI firmware
-    |
-    v
-EFI/BOOT/BOOTX64.EFI
-    |
-    v
-UEFI bootloader
-    |-- discover boot device and load kernel ELF
-    |-- collect framebuffer and memory-map information
-    |-- populate ORIXIN_BOOT_INFO
-    |-- request ExitBootServices()
-    |
-    v
-x86-64 kernel entry
-    |
-    v
-kernel_main()
-    |-- initialize COM1 diagnostics
-    |-- validate the boot protocol
-    |-- initialize framebuffer and console
-    |-- load GDT and TSS
-    |-- install and load the IDT
-    |
-    v
-early kernel idle loop
+```sh
+python3 tools/quality/src/run_tests.py --quick   # checks and host tests
+python3 tools/quality/src/run_tests.py           # plus build and QEMU boot
 ```
 
-The exact boot protocol and firmware hand-off are documented in
-[Boot architecture](docs/boot/README.md).
+## Screenshots
 
-## Documentation
+![Debug shell](docs/media/debug-shell.png)
+![Memory logs](docs/media/memory-logs.png)
 
-Start with the [documentation index](docs/README.md). Key references:
-
-- [Kernel architecture and initialization](docs/kernel/README.md)
-- [Boot protocol](docs/boot/architecture/boot-protocol.md)
-- [Boot process](docs/boot/architecture/boot-process.md)
-- [Bare-metal boot guide](docs/boot/BARE_METAL.md)
-- [Serial driver documentation](docs/architecture/drivers/serial/README.md)
-- [Contribution guide](CONTRIBUTING.md)
-
-### Want to build yourself?? [Read How to build?](docs/boot/HowToBuild.md)
-
-## Contributing
-
-Contributions are welcome: bug fixes, hardware testing, documentation, design
-reviews, and implementation work. Please read [CONTRIBUTING.md](CONTRIBUTING.md)
-before opening a pull request. Changes should be focused, documented, and
-tested with the available toolchain.
-
-## Screenshots and demonstrations
-
-### ORIXIN BOOT
-![ORIXIN BOOT MENU](docs/screenshots/ORIXIN-BOOT.png)
-
-### Kernel boot
-
-![ORIXIN OS DEBUG Shell](docs/screenshots/ORIXIN-Debug-Shell.png)
-
-### Firmware memory map
-
-![ORIXIN OS Memory Logs](docs/screenshots/ORIXIN-Memory-Logs.png)
-
-### Physical-machine boot demonstration
-
-> **Note:** This is not the latest boot demonstration.
-> To see the latest boot flow we recommend you to build the project yourself
-> ***OR*** wait for the documentation updates.
-
-![ORIXIN OS physical-machine boot demonstration](docs/screenshots/clips/ORIXIN-OS_PM_Boot_1_.webp)
-
-## Development achievements
-
-The project has successfully booted on two reported physical systems:
-
-| System | CPU vendor | Manufacturer | Processor |
-| --- | --- | --- | --- |
-| Machine 1 | Intel | Lenovo | i5-13450HX |
-| Machine 2 | AMD | ASUS | Ryzen 9 8940HX |
-
-These are project-reported test results, not a guarantee of compatibility with
-all systems or firmware configurations.
-
-### Want to run nativey? See [How to run natively?](docs/boot/BARE_METAL.md)
+An older [physical-machine boot recording](docs/media/physical-boot.webp) also
+exists. The project reports successful boots on a Lenovo (Intel i5-13450HX) and
+an ASUS (AMD Ryzen 9 8940HX) machine, from before the current layout.
 
 ## License
 
-See [LICENSE](LICENSE).
+[Apache-2.0](LICENSE). Third-party material is listed in [NOTICE](NOTICE).

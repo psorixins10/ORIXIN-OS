@@ -16,7 +16,7 @@ The IDT currently installs handlers for:
 - Vector 13 — General Protection Fault (#GP)
 - Vector 14 — Page Fault (#PF)
 
-The other IDT vectors are currently absent; see [GDT, TSS, and IDT](descriptor-tables.md).
+The other IDT vectors are currently absent; see [GDT, TSS, and IDT](../../arch/x86_64/docs/descriptor-tables.md).
 
 ## 2. Assembly entry and exception frames
 

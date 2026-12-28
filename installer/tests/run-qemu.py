@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Boot INSTALL.EFI in a graphical QEMU/OVMF window (Linux and Windows)."""
 
 from __future__ import annotations

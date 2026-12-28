@@ -29,7 +29,7 @@ The easiest way to prepare a physical USB drive is to use the Orixin OS USB Crea
 Open PowerShell or Command Prompt as Administrator, then run from the repository root:
 
 ```powershell
-python tools/usb-creator/orixin_usb.py
+python tools/usb-writer/src/orixin_usb.py
 ```
 
 ### Linux
@@ -37,14 +37,14 @@ python tools/usb-creator/orixin_usb.py
 Run from the repository root:
 
 ```sh
-sudo python3 tools/usb-creator/orixin_usb.py
+sudo python3 tools/usb-writer/src/orixin_usb.py
 ```
 
 The creator detects eligible USB disks, asks you to select one, and requires confirmation before erasing it. It creates a GPT partition table and a FAT32 partition, then copies the boot files.
 
 **The selected USB disk will be erased.** Back up its contents and carefully verify the disk model and capacity before confirming. On Linux, unmount any partitions on the USB before running the creator.
 
-For requirements and troubleshooting, see [USB Creator](../../tools/usb-creator/README.md).
+For requirements and troubleshooting, see [USB Creator](../../tools/usb-writer/README.md).
 
 ## 3. USB directory layout
 
@@ -89,4 +89,4 @@ The ORIXIN OS UEFI bootloader:
 
 Use `cmake --build build --target run` to build and run ORIXIN OS in QEMU with OVMF.
 
-The script `scripts/build-esp.sh` prepares the ESP image used by the QEMU workflow. It is not the physical USB creator. For a real computer, use the USB Creator or manually copy the boot files to a FAT32 USB partition.
+The `esp` build target prepares the image used by the QEMU workflow. It is not the physical USB creator. For a real computer, use the USB Creator or manually copy the boot files to a FAT32 USB partition.

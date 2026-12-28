@@ -6,7 +6,19 @@ on:
 permissions:
   contents: read
 jobs:
-  gate:
+  policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: >-
+          python3 tools/quality/src/check_contribution.py
+          --base "${{ github.event.pull_request.base.sha }}"
+
+  build-and-test:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -16,16 +28,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gcc-mingw-w64-x86-64 nasm ninja-build mtools qemu-system-x86 ovmf
           rustup toolchain install nightly --profile minimal --component rust-src
-      - name: Warnings are errors
-        run: python3 scripts/check-c-syntax.py
-      - name: Host tests
-        run: sh tests/boot-menu-host/run.sh
-      - name: Build
-        run: |
-          cmake --preset default
-          cmake --build build --target esp
-      - name: Boot in QEMU
-        run: |
-          timeout 90 python3 scripts/orixin.py run --headless --serial file || true
-          cat build/serial.log
-          grep -q "ORIXIN OS: READY to launch" build/serial.log
+      - run: python3 tools/quality/src/run_tests.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boot-test-logs
+          path: build/boot-test/
+
+  gate:
+    if: always()
+    needs: [policy, build-and-test]
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          test "${{ needs.build-and-test.result }}" = success
+          case "${{ needs.policy.result }}" in success|skipped) ;; *) exit 1 ;; esac

@@ -22,13 +22,13 @@ From the repository root:
 Open PowerShell or Command Prompt as Administrator:
 
 ```sh
-python tools/usb-creator/orixin_usb.py
+python tools/usb-writer/src/orixin_usb.py
 ```
 
 ### Linux
 
 ```sh
-sudo python3 tools/usb-creator/orixin_usb.py
+sudo python3 tools/usb-writer/src/orixin_usb.py
 ```
 
 The creator lists eligible USB disks. Choose the intended disk, then type `ERASE` and confirm the disk identifier. It creates a GPT partition table and a FAT32 EFI partition, then copies:
@@ -50,4 +50,8 @@ After successful creation, safely eject the USB, restart the target computer, an
 
 - This is an initial command-line implementation; a graphical interface can be added later.
 - It prepares the USB only. It does not change firmware boot order or guarantee that every computer will boot automatically.
-- `scripts/build-esp.sh` remains the QEMU ESP-image workflow.
+- The `esp` build target remains the QEMU image workflow.
+
+## Testing and limitations
+
+No automated test. Only artifact path lookup was checked; writing to a USB drive was not run.

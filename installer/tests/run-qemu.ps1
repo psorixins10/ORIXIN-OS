@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # PowerShell launcher for Windows.
 $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path

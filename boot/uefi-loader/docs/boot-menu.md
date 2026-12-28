@@ -1,7 +1,7 @@
 # ORIXIN Boot Menu
 
 The boot menu is the first thing a person sees. It is drawn by
-`bootloader/src/boot/boot_menu.c` on top of the UEFI Graphics Output Protocol.
+`boot/uefi-loader/src/boot/boot_menu.c` on top of the UEFI Graphics Output Protocol.
 
 The design goal is "less is more": one centered column, one accent colour, a
 short fade-in, and a highlight that glides to the selected row. Nothing moves
@@ -44,7 +44,7 @@ UINT32 BootMenuGetBootMode(void);   /* ORIXIN_BOOT_MODE_NORMAL or _DEBUG */
 ```
 
 The boot flow puts the value into `ORIXIN_BOOT_INFO.boot_mode` and the command
-line. See the [boot protocol](boot-protocol.md). `BootMenuRun()` keeps its
+line. See the [boot protocol](../../protocol/docs/boot-protocol.md). `BootMenuRun()` keeps its
 original signature.
 
 ## Layout

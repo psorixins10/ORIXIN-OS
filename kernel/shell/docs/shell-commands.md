@@ -73,7 +73,7 @@ VIDEO CONSOLE SERIAL`. Formats: `%c %s %d %i %u %x %X %o %p %%`, flags `0`
 and `-`, a width, and `l`, `ll`, `z`.
 
 To add a component: add it to `orixin_log_channel_t` in
-`include/orixin/log/log.h` and to the `info[]` table in `kernel/log/log.c`.
+`kernel/log/include/orixin/log/log.h` and to the `info[]` table in `kernel/log/src/log.c`.
 
 Logging is safe in interrupt handlers: it only copies a line into the
 component's ring buffer. Writing to the screen or serial port happens

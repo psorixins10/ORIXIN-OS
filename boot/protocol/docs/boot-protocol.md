@@ -5,7 +5,7 @@ ORIXIN kernel. The bootloader collects everything the kernel needs from the
 firmware while UEFI Boot Services are still available, then terminates Boot
 Services and jumps to the kernel entry point.
 
-The shared definition lives in `include/orixin/boot/boot_info.h`. The
+The shared definition lives in `boot/protocol/include/orixin/boot/boot_info.h`. The
 bootloader and the kernel include the same file.
 
 ## Versions
@@ -90,7 +90,7 @@ firmware did not provide it.
 
 ## Boot mode
 
-`boot_mode` records the choice made in the [boot menu](boot-menu.md):
+`boot_mode` records the choice made in the [boot menu](../../uefi-loader/docs/boot-menu.md):
 
 | Value | Constant | Menu entry |
 |---|---|---|

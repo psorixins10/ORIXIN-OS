@@ -4,7 +4,7 @@ Builds the real `boot_menu.c`, `graphics.c` and `boot_info.c` for the host and
 runs them against a fake UEFI firmware.
 
 ```sh
-sh tests/boot-menu-host/run.sh
+sh boot/uefi-loader/tests/host/run.sh
 ```
 
 ## What is faked
@@ -28,7 +28,7 @@ sh tests/boot-menu-host/run.sh
 | `many` | Scrolling with many entries (use a small screen and 24 extra entries) |
 
 Screenshots are written as `.ppm` (and `.png` when Pillow is installed) to
-`tests/boot-menu-host/out/`, or to `$OUT`. A scenario that ends with the script
+`boot/uefi-loader/tests/host/out/`, or to `$OUT`. A scenario that ends with the script
 out of keys while the menu is idle stops with "deadlock"; that means the script
 ended, not that the menu hung.
 
