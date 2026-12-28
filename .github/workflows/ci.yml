@@ -1,0 +1,31 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64 nasm ninja-build mtools qemu-system-x86 ovmf
+          rustup toolchain install nightly --profile minimal --component rust-src
+      - name: Warnings are errors
+        run: python3 scripts/check-c-syntax.py
+      - name: Host tests
+        run: sh tests/boot-menu-host/run.sh
+      - name: Build
+        run: |
+          cmake --preset default
+          cmake --build build --target esp
+      - name: Boot in QEMU
+        run: |
+          timeout 90 python3 scripts/orixin.py run --headless --serial file || true
+          cat build/serial.log
+          grep -q "ORIXIN OS: READY to launch" build/serial.log

@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 #
-# Builds and runs the host-side boot menu and boot information tests.
+# Builds and runs the host-side boot menu and boot information tests43.
 # Needs a host gcc and, for PNG output, python3 with Pillow.
 #
 set -eu
@@ -19,7 +19,8 @@ gcc $CFLAGS "$HERE/boot_info_test.c" "$ROOT/bootloader/src/boot/boot_info.c" -o 
 
 # Boot menu: ORIXIN_UI_HOST_TEST swaps the TSC clock for the fake one.
 gcc -O2 $CFLAGS -DORIXIN_UI_HOST_TEST "$HERE/menu_host.c" \
-  "$ROOT/bootloader/src/boot/boot_menu.c" "$ROOT/bootloader/src/graphics/graphics.c" \
+  "$ROOT/bootloader/src/boot/boot_menu.c" "$ROOT/bootloader/src/boot/ui/ui_graphics.c" \
+  "$ROOT/bootloader/src/graphics/graphics.c" \
   -o "$OUT/menu_host"
 
 # usage: menu_host <scenario> [width height pixel_format extra_entries]

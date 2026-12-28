@@ -75,3 +75,14 @@ A useful pull request description answers:
 - Was AI or LLM assistance used? If so, identify the affected files or sections and describe the assistance provided, following the [AI Contribution Policy](AIPOLICY).
 
 Keep pull requests focused. Large refactors should be split into reviewable steps whenever practical.
+
+## Merge rules (everyone, maintainers included)
+
+1. No direct pushes to `main`. Every change goes through a pull request.
+2. One change per pull request. Aim for under 400 changed lines; split larger ones.
+3. CI must pass. Do not disable a check or a warning to get a change in.
+4. Fill in every section of the pull request template.
+5. A bug fix includes a test, or explains why it cannot.
+6. Authors must be able to explain every line, however it was written.
+7. External pull requests need a maintainer's approval. Maintainers working alone
+   re-read their own diff at least a day later before merging.
