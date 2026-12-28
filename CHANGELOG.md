@@ -37,3 +37,4 @@ licensing guide; `o-gui/` and helper wrapper scripts removed.
 - [tests/integration](tests/integration/CHANGELOG.md)
 - [cmake](cmake/CHANGELOG.md)
 - [docs](docs/CHANGELOG.md)
+- [Readme](README.md) "Adding ORIXIN OS Intro"

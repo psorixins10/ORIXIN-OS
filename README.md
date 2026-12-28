@@ -7,7 +7,16 @@ It has no user space, scheduler, filesystem or virtual memory management yet.
 Future architecture support is planned for **ORCA-32**, a custom CPU core built
 from scratch under the **ORIXIN ZERO** project.
 
-![Boot menu](docs/media/boot-menu.png)
+![ORIXIN OS INTRO](docs/media/intro/orixin-os-intro.webp)
+
+## Boot experience
+
+The bootloader provides a graphical boot menu for selecting the available
+boot modes.
+
+<p align="center">
+  <img src="docs/media/boot-menu.png" alt="ORIXIN OS boot menu" width="85%">
+</p>
 
 ## Start here
 
@@ -39,6 +48,7 @@ python3 tools/quality/src/run_tests.py           # plus build and QEMU boot
 ## Screenshots
 
 ![Debug shell](docs/media/debug-shell.png)
+
 ![Memory logs](docs/media/memory-logs.png)
 
 An older [physical-machine boot recording](docs/media/physical-boot.webp) also
