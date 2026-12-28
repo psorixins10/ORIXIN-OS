@@ -4,6 +4,9 @@ An experimental operating system for x86-64 UEFI machines, written from scratch
 in C, assembly and Rust. It boots to a developer shell that reads kernel logs.
 It has no user space, scheduler, filesystem or virtual memory management yet.
 
+Future architecture support is planned for **ORCA-32**, a custom CPU core built
+from scratch under the **ORIXIN ZERO** project.
+
 ![Boot menu](docs/media/boot-menu.png)
 
 ## Start here
