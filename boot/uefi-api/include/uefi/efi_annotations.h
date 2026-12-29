@@ -27,18 +27,16 @@
  * CONST    indicates data that must not be modified through
  *          the annotated reference.
  *
- * These annotations do not enforce parameter access rules;
- * they provide documentation for declarations and interfaces.
+ * IN, OUT and OPTIONAL expand to nothing and only document intent.
+ * CONST expands to const, which the compiler enforces.
  */
 
 /*
  * UEFI calling convention.
  *
- * EFIAPI specifies the calling convention used by UEFI interfaces.
- * On x86-64, UEFI uses the Microsoft x64 calling convention.
- *
- * The current MinGW x86-64 target already uses this ABI, so no
- * additional calling-convention attribute is required here.
+ * On x86-64, UEFI uses the Microsoft x64 calling convention. MinGW uses
+ * it by default, but it is stated here so that the loader does not depend
+ * on the compiler's default.
  */
 #ifndef EFIAPI
 #if defined(__x86_64__)
