@@ -13,7 +13,7 @@ OUT=${OUT:-$HERE/out}
 mkdir -p "$OUT"
 
 CFLAGS="-std=gnu11 -fshort-wchar -Wall -Wextra -Wno-unused-parameter \
-  -I$ROOT/boot/protocol/include -I$ROOT/boot/uefi-api/include -I$LOADER/include"
+  -DEFIAPI= -I$ROOT/boot/protocol/include -I$ROOT/boot/uefi-api/include -I$LOADER/include"
 
 # Boot information: checks every field BootInfoCreate() fills.
 gcc $CFLAGS "$HERE/boot_info_test.c" "$LOADER/src/boot/boot_info.c" -o "$OUT/boot_info_test"

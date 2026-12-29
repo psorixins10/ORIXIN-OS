@@ -16,11 +16,8 @@
 #ifndef SIMPLE_TEXT_OUTPUT_PROTOCOL_H
 #define SIMPLE_TEXT_OUTPUT_PROTOCOL_H
 
-#include "uefi/efi_types.h"
-
-#ifndef EFIAPI
-#define EFIAPI
-#endif
+#include <uefi/efi_types.h>
+#include <uefi/efi_annotations.h>
 
 /*
  * Forward declarations of the Simple Text Output Protocol
