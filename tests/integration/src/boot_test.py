@@ -6,6 +6,8 @@ Boot the built OS in QEMU and check what arrives on the serial port.
 Cases:
   debug      pick debug mode, run "log show all --serial", check the logs
   normal     let the menu time out, check the normal-boot screen is reached
+  missing-kernel
+             delete the kernel; expect an error and a return to firmware
   installer  start INSTALL.EFI in place of the loader
   efi-app    start TEST.EFI in place of the loader
 
@@ -149,6 +151,29 @@ def marker_case(esp: Path, log: Path, marker: str) -> list[str]:
         machine.close()
 
 
+def missing_kernel_case(esp: Path, log: Path, work: Path) -> list[str]:
+    """Without a kernel the loader must say so, then return to firmware."""
+    copy = work / "no-kernel.img"
+    shutil.copy(esp, copy)
+    subprocess.run([orixin.tool("mdel", "MDEL"), "-i", str(copy),
+                    "::/boot/kernel.elf"], check=True)
+    machine = Machine(copy, log)
+    try:
+        if not machine.wait("ORIXIN boot failed", 90):
+            return ["the loader did not report the missing kernel"]
+        before = len(machine.text())
+        time.sleep(1)
+        machine.key("ret")
+        end = time.time() + 30
+        while time.time() < end:
+            if "BdsDxe: failed to start" in machine.text()[before:]:
+                return []
+            time.sleep(0.2)
+        return ["the loader did not return to the firmware"]
+    finally:
+        machine.close()
+
+
 def replaced_loader(esp: Path, application: Path, work: Path) -> Path:
     copy = work / f"{application.stem}.img"
     shutil.copy(esp, copy)
@@ -179,6 +204,8 @@ def main() -> int:
             ("debug", lambda log: debug_case(esp, log)),
             ("normal", lambda log: marker_case(
                 esp, log, "desktop is under development")),
+            ("missing-kernel",
+             lambda log: missing_kernel_case(esp, log, work)),
         ]
         for name, application, marker in (
                 ("installer", artifacts / "installer" / "INSTALL.EFI",

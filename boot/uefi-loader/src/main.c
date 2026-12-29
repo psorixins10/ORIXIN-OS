@@ -26,7 +26,10 @@ efi_main(
 {
     const EFI_STATUS Status = BootFlowRun(ImageHandle, SystemTable);
 
-    if (Status != EFI_SUCCESS) {
+    /* Report only if the tables needed to print and wait really exist. */
+    if (Status != EFI_SUCCESS && SystemTable != NULL &&
+        SystemTable->BootServices != NULL &&
+        SystemTable->ConIn != NULL && SystemTable->ConOut != NULL) {
         ClearScreen(SystemTable);
         Print(L"ORIXIN boot failed. Status: ", SystemTable);
         PrintHex64(Status, SystemTable);

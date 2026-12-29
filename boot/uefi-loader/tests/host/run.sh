@@ -19,6 +19,10 @@ CFLAGS="-std=gnu11 -fshort-wchar -Wall -Wextra -Wno-unused-parameter \
 gcc $CFLAGS "$HERE/boot_info_test.c" "$LOADER/src/boot/boot_info.c" -o "$OUT/boot_info_test"
 "$OUT/boot_info_test"
 
+# Entry point: what efi_main does when the boot flow fails.
+gcc $CFLAGS "$HERE/efi_main_test.c" "$LOADER/src/main.c" -o "$OUT/efi_main_test"
+"$OUT/efi_main_test"
+
 # Boot menu: ORIXIN_UI_HOST_TEST swaps the TSC clock for the fake one.
 gcc -O2 $CFLAGS -DORIXIN_UI_HOST_TEST "$HERE/menu_host.c" \
   "$LOADER/src/boot/boot_menu.c" "$LOADER/src/boot/ui/ui_graphics.c" \
