@@ -41,7 +41,10 @@ The System Table provides access to the UEFI interfaces required during the
 boot phase.
 
 ## ORIXIN BOOT ARCHITECTURE
-![ORIXIN Boot](../../../docs/media/boot-architecture.png)
+
+<p align="center">
+  <img src="../../../docs/media/boot-architecture.png" alt="ORIXIN OS boot architecture" width="70%">
+</p>
 
 ## Current Boot Flow
 
