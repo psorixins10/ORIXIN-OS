@@ -280,7 +280,7 @@ EFI_STATUS BootFlowRun(
         DEBUG_PRINT(L"ExitBootServices failed\r\n", SystemTable);
         DEBUG_STATUS(Status, SystemTable);
 
-        return Status;
+        HaltCpu(); /* Boot services may be half shut down. */
     }
 
     /*

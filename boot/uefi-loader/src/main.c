@@ -14,6 +14,9 @@
  */
 
 #include <boot/boot_flow.h>
+#include <console/console.h>
+#include <input/keyboard.h>
+#include <uefi/efi_system_table.h>
 
 EFI_STATUS EFIAPI
 efi_main(
@@ -23,13 +26,16 @@ efi_main(
 {
     const EFI_STATUS Status = BootFlowRun(ImageHandle, SystemTable);
 
-    /*
-     * Boot flow returned unexpectedly.
-     * Halt while UEFI Boot Services are still available.
-     */
-    (void)Status;
+    if (Status != EFI_SUCCESS) {
+        ClearScreen(SystemTable);
+        Print(L"ORIXIN boot failed. Status: ", SystemTable);
+        PrintHex64(Status, SystemTable);
+        Print(L"\r\nPress any key to return to the firmware.\r\n", SystemTable);
 
-    for (;;) {
-        __asm__ volatile ("hlt");
+        /* Drop keys typed earlier, so the message is not skipped. */
+        SystemTable->ConIn->Reset(SystemTable->ConIn, FALSE);
+        WaitForKey(SystemTable);
     }
+
+    return Status;
 }
